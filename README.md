@@ -1,4 +1,5 @@
-**WIP: **PRELIMINARY PLANNING/BRAINSTORMING****
+> [!WARNING]
+> **WIP: PRELIMINARY PLANNING/BRAINSTORMING**
 
 # SPACE Cable Spec: Open Single-Cable Power + Data Bus for Robotics
 
@@ -14,7 +15,7 @@ Dec 15, 2026 · @Alain Millan
 - **Power:** VBUS at 20 V / 100 W for first prototypes, 48 V / 240 W (PD EPR) later; switched on per cable after a PD handshake. A device that doesn’t answer (phone, laptop) gets 5 V and no data.
 - **To decide:** [Decisions](#decisions-and-next-steps).
 
-*Diagram: Off-the-shelf PoE backbone, USB-C islands at the edge (Example system · PoE backbone, Battery and PoE→USB Hubs, Leaves chaining and branching)*
+![Off-the-shelf PoE backbone, USB-C islands at the edge](docs/img/example-system.png)
 
 Here, two Battery Hubs and one PoE→USB Hub feed 12 Leaves that chain and branch along the frame; the joystick is dual-homed (linked to both Battery Hubs). Every board has a small switch, so **data** can chain, branch or loop (RSTP blocks loops); **power** is always a tree.
 
@@ -65,9 +66,9 @@ Also rejected: 10BASE-T1S multidrop (10 Mb/s shared, no branching; a possible co
 | **Hub**, PoE→USB variant | Same PCB; PoE in (≤71 W shared) | RJ45 + 4 USB-C | Far, low-power island (10–20 m RJ45 run) |
 | **Leaf** | ESP32-P4 + 3-port LAN937x switch + PD; mikroBUS + Qwiic | 1 in + 2 out USB-C, debug USB-C | Any sensor or actuator node |
 
-*Diagram: Hub PCB: one board, two power options, four link ports (Hub PCB · power options, LAN9372 switch, MCU, four link ports)*
+![Hub PCB: one board, two power options, four link ports](docs/img/hub-pcb.png)
 
-*Diagram: Leaf PCB: chains and branches; the local side can be isolated from the bus (Leaf PCB · 3-port switch, ESP32-P4, mikroBUS, power and CC)*
+![Leaf PCB: chains and branches; the local side can be isolated from the bus](docs/img/leaf-pcb.png)
 
 The Leaf’s switch keeps forwarding while its MCU reboots, so a chain survives a firmware crash. Products reuse the Leaf’s KiCad design block next to their sensor; end nodes may drop the switch, keeping one PHY.
 
@@ -84,7 +85,7 @@ The Leaf’s switch keeps forwarding while its MCU reboots, so a chain survives 
 
 Every link port is identical: USB-C, CMC + ESD, PD controller, eFuse, 100BASE-T1 PHY.
 
-*Diagram: SPACE link port: only VBUS, CC, D+/D− and GND are used (USB-C link port pinout · which pins SPACE uses)*
+![SPACE link port: only VBUS, CC, D+/D− and GND are used](docs/img/usbc-pinout.png)
 
 Only 12 of the 24 pins carry anything: VBUS for power, CC for the PD handshake, D+/D− for the 100BASE-T1 pair (tied across rows so either plug orientation works) and GND. The SuperSpeed pairs and SBU stay unconnected because SPACE uses USB 2.0 cables.
 
@@ -112,7 +113,7 @@ Two link profiles share everything from L2 up (Ethernet, RTPS, VDM identity, saf
 
 ### Protocol and safety
 
-*Diagram: One Ethernet for everything; safety rides on top as a black channel (OSI view · normal traffic vs end-to-end safety traffic on the same Ethernet)*
+![One Ethernet for everything; safety rides on top as a black channel](docs/img/osi-stack.png)
 
 | Topic | Design |
 | --- | --- |
@@ -142,7 +143,7 @@ Same port design in every tier: CMC + ESD at the connector, 360° shell-to-chass
 
 Any USB device plugged into a link port is safe because USB-PD gates power and data: an out port offers 20 V only after the SPACE VDM, and the PHY stays off until then.
 
-*Diagram: A phone or PC on a SPACE port gets 5 V and no data (Standard USB-C vs SPACE port · what each pin does when they meet)*
+![A phone or PC on a SPACE port gets 5 V and no data](docs/img/standard-usb-vs-space.png)
 
 A standard device only gets what standard USB-PD gives every unknown partner: 5 V on VBUS. The 20 V offer and the Ethernet PHY both wait for the SPACE VDM, which no phone or PC can answer.
 
